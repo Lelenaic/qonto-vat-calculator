@@ -623,29 +623,80 @@ const htmlContent = `<!DOCTYPE html>
       font-variant-numeric: tabular-nums;
     }
 
-    .fuel-toggle {
-      background: #fef3c7;
-      color: #b45309;
-      border: 1px solid #fde68a;
-      border-radius: 12px;
-      padding: 2px 8px;
-      font-size: 0.725rem;
-      font-weight: 600;
-      cursor: pointer;
+    /* Interactive Fuel Checkbox Button */
+    .fuel-checkbox-btn {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      transition: all 0.15s;
-    }
-
-    .fuel-toggle:hover {
-      background: #fde68a;
-    }
-
-    .fuel-toggle.not-fuel {
-      background: #f1f5f9;
+      gap: 6px;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      user-select: none;
+      transition: all 0.15s ease;
+      border: 1px solid var(--border);
+      background: #f8fafc;
       color: #64748b;
-      border-color: #e2e8f0;
+    }
+
+    .fuel-checkbox-btn:hover {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      color: #b45309;
+    }
+
+    .fuel-checkbox-btn.checked {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+      box-shadow: 0 1px 2px rgba(245, 158, 11, 0.15);
+    }
+
+    .fuel-checkbox-btn input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+      accent-color: #d97706;
+      margin: 0;
+    }
+
+    /* Interactive Receipt VAT Checkbox Button */
+    .vat-checkbox-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      user-select: none;
+      transition: all 0.15s ease;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #64748b;
+    }
+
+    .vat-checkbox-btn:hover {
+      border-color: #10b981;
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    .vat-checkbox-btn.checked {
+      background: #ecfdf5;
+      border-color: #10b981;
+      color: #065f46;
+      box-shadow: 0 1px 2px rgba(16, 185, 129, 0.15);
+    }
+
+    .vat-checkbox-btn input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+      accent-color: #059669;
+      margin: 0;
     }
 
     .status-badge {
@@ -848,7 +899,7 @@ const htmlContent = `<!DOCTYPE html>
       </svg>
       <div>
         <strong>Règle fiscale carburant appliquée :</strong>
-        <span id="fuelAlertText">Opération(s) de carburant détectée(s) : seule 80% de la TVA Qonto est comptabilisée dans la TVA déductible conformément à l'art. 298 du CGI.</span>
+        <span id="fuelAlertText">Opération(s) de sous-catégorie Carburant détectée(s) : seule 80% de la TVA Qonto est comptabilisée dans la TVA déductible conformément à l'art. 298 du CGI.</span>
       </div>
     </div>
 
@@ -864,38 +915,20 @@ const htmlContent = `<!DOCTYPE html>
       <div class="impots-grid">
         <div class="impots-cell">
           <div class="code">
-            <span>Opérations imposables (Taux 20%)</span>
+            <span>Opérations imposables (HT)</span>
             <button class="copy-btn" onclick="copyValue('impotsBaseHT')">Copier</button>
           </div>
-          <div class="label">Base Hors Taxe à 20%</div>
+          <div class="label">Base Hors Taxe à TVA 20%</div>
           <div class="val num" id="impotsBaseHT">0 €</div>
         </div>
 
         <div class="impots-cell">
           <div class="code">
-            <span>Ligne TVA brute due</span>
-            <button class="copy-btn" onclick="copyValue('impotsTvaBrute')">Copier</button>
-          </div>
-          <div class="label">TVA brute collectée (20%)</div>
-          <div class="val num" id="impotsTvaBrute">0 €</div>
-        </div>
-
-        <div class="impots-cell">
-          <div class="code">
-            <span>Ligne 20 - Autres biens et services</span>
+            <span>TVA à déduire / récupérer</span>
             <button class="copy-btn" onclick="copyValue('impotsTvaDeductible')">Copier</button>
           </div>
-          <div class="label">TVA déductible (avec règle 80%)</div>
-          <div class="val num" id="impotsTvaDeductible">0 €</div>
-        </div>
-
-        <div class="impots-cell">
-          <div class="code">
-            <span id="impotsNetCode">Net à payer</span>
-            <button class="copy-btn" onclick="copyValue('impotsNet')">Copier</button>
-          </div>
-          <div class="label" id="impotsNetLabel">TVA nette due (ou crédit)</div>
-          <div class="val num" id="impotsNet" style="color: #4ade80;">0 €</div>
+          <div class="label">TVA déductible (règle 80% carburant incluse)</div>
+          <div class="val num" id="impotsTvaDeductible" style="color: #4ade80;">0 €</div>
         </div>
       </div>
     </div>
@@ -932,7 +965,7 @@ const htmlContent = `<!DOCTYPE html>
               <th class="text-right">Montant HT</th>
               <th class="text-right">TVA Qonto</th>
               <th class="text-right">TVA Déductible Retenue</th>
-              <th class="text-center">Carburant</th>
+              <th class="text-center">Carburant (80%)</th>
             </tr>
           </thead>
           <tbody id="depensesTableBody"></tbody>
@@ -1002,6 +1035,7 @@ const htmlContent = `<!DOCTYPE html>
     let rawTransactions = [];
     let currentFiltered = { expenses: [], receipts: [], all: [] };
     let fuelManualOverrides = new Map(); // id -> boolean
+    let receiptVatOverrides = new Map(); // id -> boolean
 
     // Formatting helpers
     const formatEUR = (num) => {
@@ -1091,15 +1125,39 @@ const htmlContent = `<!DOCTYPE html>
       document.getElementById('yearInput').value = prevYear;
     }
 
-    // Fuel detection
+    // Fuel detection: check if subcategory = 'carburant' (case-insensitive)
     function isFuelTransaction(row, id) {
       if (fuelManualOverrides.has(id)) {
         return fuelManualOverrides.get(id);
       }
-      const cat = String(row['Catégorie de trésorerie'] || row['Catégorie'] || '').toLowerCase();
-      const subcat = String(row['Sous-catégorie de trésorerie'] || row['Sous-catégorie'] || '').toLowerCase();
-      const note = String(row['Note'] || '').toLowerCase();
-      return cat.includes('carburant') || subcat.includes('carburant') || note.includes('carburant');
+      const subcat = String(row['Sous-catégorie de trésorerie'] || row['Sous-catégorie'] || row.subcat || '').trim().toLowerCase();
+      const cat = String(row['Catégorie de trésorerie'] || row['Catégorie'] || row.cat || '').trim().toLowerCase();
+      return subcat === 'carburant' || subcat.includes('carburant') || cat === 'carburant';
+    }
+
+    // Detect receipts that should NOT carry VAT by default (internal transfers, bank interest, etc.)
+    function getReceiptNonVatReason(t) {
+      if (t.isOwnIban || (t.reference && t.reference.toLowerCase().includes('virement interne'))) {
+        return 'Virement interne';
+      }
+      if (t.paymentMethod && t.paymentMethod.toLowerCase() === 'rémunération') {
+        return 'Rémunération';
+      }
+      const catLower = (t.cat || '').toLowerCase();
+      if (catLower === 'frais bancaires' || catLower === 'placements') {
+        return 'Hors TVA';
+      }
+      return '';
+    }
+
+    function isReceiptVatEnabled(t) {
+      if (receiptVatOverrides.has(t.id)) {
+        return receiptVatOverrides.get(t.id);
+      }
+      if (Math.abs(Number(t.tva) || 0) <= 0) {
+        return false;
+      }
+      return getReceiptNonVatReason(t) === '';
     }
 
     // Process file (supports .xls, .xlsx, .csv, and .zip)
@@ -1149,6 +1207,15 @@ const htmlContent = `<!DOCTYPE html>
             return;
           }
 
+          fuelManualOverrides.clear();
+          receiptVatOverrides.clear();
+
+          const ownIbans = new Set();
+          json.forEach(r => {
+            const acctIban = String(r['IBAN du compte'] || r['ID du compte'] || '').trim();
+            if (acctIban) ownIbans.add(acctIban);
+          });
+
           rawTransactions = json.map((r, index) => {
             const dateParsed = parseQontoDate(r['Date de la valeur (local)'] || r['Date de l\\'opération (local)'] || r['Date de la valeur (UTC)'] || r['Date']);
             const ttc = Number(r['Montant total (TTC)'] ?? r['Montant (TTC)'] ?? r['Montant'] ?? 0);
@@ -1159,6 +1226,9 @@ const htmlContent = `<!DOCTYPE html>
             const tva = (rawTvaVal !== '' && rawTvaVal !== null && rawTvaVal !== undefined) ? Number(rawTvaVal) : 0;
 
             const counterparty = r['Nom de la contrepartie'] || r['Contrepartie'] || 'Sans nom';
+            const counterpartyIban = String(r['IBAN de la contrepartie'] || '').trim();
+            const paymentMethod = String(r['Méthode de paiement'] || '').trim();
+            const reference = String(r['Référence'] || '').trim();
             const cat = r['Catégorie de trésorerie'] || r['Catégorie'] || '';
             const subcat = r['Sous-catégorie de trésorerie'] || r['Sous-catégorie'] || '';
             const status = r['Statut'] || 'Exécuté';
@@ -1172,6 +1242,10 @@ const htmlContent = `<!DOCTYPE html>
               ht,
               tva,
               counterparty,
+              counterpartyIban,
+              isOwnIban: counterpartyIban !== '' && ownIbans.has(counterpartyIban),
+              paymentMethod,
+              reference,
               cat,
               subcat,
               status
@@ -1353,9 +1427,13 @@ const htmlContent = `<!DOCTYPE html>
         } else if (t.ttc > 0) {
           // Encaissement
           const absTtc = t.ttc;
-          // STRICTLY TRUST QONTO FOR TVA: If Qonto puts 0 or empty, it's 0!
-          const absTva = Math.abs(Number(t.tva) || 0);
-          const absHt = (t.ht && t.ht > 0) ? t.ht : (absTtc - absTva);
+          const rawAbsTva = Math.abs(Number(t.tva) || 0);
+          const vatEnabled = isReceiptVatEnabled(t);
+          const absTva = vatEnabled ? rawAbsTva : 0;
+          const absHt = vatEnabled
+            ? ((t.ht && t.ht > 0) ? t.ht : (absTtc - absTva))
+            : absTtc;
+          const nonVatReason = getReceiptNonVatReason(t);
 
           totalIncomeTTC += absTtc;
           totalIncomeHT += absHt;
@@ -1370,6 +1448,9 @@ const htmlContent = `<!DOCTYPE html>
             absTtc,
             absHt,
             absTva,
+            rawAbsTva,
+            vatEnabled,
+            nonVatReason,
             hasTva: absTva > 0
           };
           receiptsList.push(item);
@@ -1435,7 +1516,7 @@ const htmlContent = `<!DOCTYPE html>
       if (fuelCount > 0 && fuelRule) {
         fuelAlert.style.display = 'flex';
         document.getElementById('fuelAlertText').innerHTML = 
-          '<strong>' + fuelCount + ' opération(s) de carburant détectée(s) :</strong> ' +
+          '<strong>' + fuelCount + ' opération(s) de sous-catégorie Carburant détectée(s) :</strong> ' +
           'Seule <strong>80% de la TVA</strong> a été comptabilisée dans la TVA déductible (-' + formatEUR(fuelTvaExcludedTotal) + ' exclus conformément au CGI).';
       } else {
         fuelAlert.style.display = 'none';
@@ -1444,23 +1525,7 @@ const htmlContent = `<!DOCTYPE html>
       // Impôts Report Card
       const baseHTForImpots = totalTaxableIncomeHT > 0 ? totalTaxableIncomeHT : (totalCollectedTVA > 0 ? totalCollectedTVA * 5 : 0);
       document.getElementById('impotsBaseHT').innerText = formatImpots(baseHTForImpots);
-      document.getElementById('impotsTvaBrute').innerText = formatImpots(totalCollectedTVA);
       document.getElementById('impotsTvaDeductible').innerText = formatImpots(totalDeductibleTVA);
-
-      const impotsNetEl = document.getElementById('impotsNet');
-      const impotsNetLabel = document.getElementById('impotsNetLabel');
-      const impotsNetCode = document.getElementById('impotsNetCode');
-      if (netVat >= 0) {
-        impotsNetCode.innerText = 'Net à payer aux impôts';
-        impotsNetLabel.innerText = 'Ligne 32 - Total TVA nette due';
-        impotsNetEl.innerText = formatImpots(netVat);
-        impotsNetEl.style.color = '#38bdf8';
-      } else {
-        impotsNetCode.innerText = 'Crédit de TVA';
-        impotsNetLabel.innerText = 'Ligne 25 / 27 - Crédit à reporter';
-        impotsNetEl.innerText = formatImpots(Math.abs(netVat));
-        impotsNetEl.style.color = '#4ade80';
-      }
 
       // Counts in tabs
       document.getElementById('countDepenses').innerText = expensesList.length;
@@ -1497,12 +1562,12 @@ const htmlContent = `<!DOCTYPE html>
           const tr = document.createElement('tr');
           const catDisplay = item.cat + (item.subcat ? ' / ' + item.subcat : '');
           
-          let fuelBadge = '';
-          if (item.isFuel) {
-            fuelBadge = '<button class="fuel-toggle" title="Cliquer pour basculer la règle carburant" onclick="toggleFuel(\\'' + item.id + '\\')">⛽ Carburant (80%)</button>';
-          } else {
-            fuelBadge = '<button class="fuel-toggle not-fuel" title="Cliquer pour marquer comme Carburant" onclick="toggleFuel(\\'' + item.id + '\\')">+ Carburant ?</button>';
-          }
+          const fuelCheckboxHtml = \`
+            <label class="fuel-checkbox-btn \${item.isFuel ? 'checked' : ''}" title="Cliquer pour (dé)cocher la règle carburant 80%">
+              <input type="checkbox" \${item.isFuel ? 'checked' : ''} onchange="toggleFuel('\${item.id}', this.checked)">
+              <span>\${item.isFuel ? '⛽ Carburant' : 'Non carburant'}</span>
+            </label>
+          \`;
 
           let tvaRetenueDetail = formatEUR(item.dedTva);
           if (item.isFuel && item.isFuelApplied) {
@@ -1517,7 +1582,7 @@ const htmlContent = `<!DOCTYPE html>
             <td class="text-right num">\${formatEUR(item.absHt)}</td>
             <td class="text-right num">\${formatEUR(item.absTva)}</td>
             <td class="text-right num" style="font-weight:600; color: #b91c1c;">\${tvaRetenueDetail}</td>
-            <td class="text-center">\${fuelBadge}</td>
+            <td class="text-center">\${fuelCheckboxHtml}</td>
           \`;
           dBody.appendChild(tr);
         });
@@ -1552,11 +1617,28 @@ const htmlContent = `<!DOCTYPE html>
             tr.className = 'row-zero-tva';
           }
 
-          let statusBadge = '';
-          if (item.hasTva) {
-            statusBadge = '<span class="status-badge badge-green">TVA 20% (' + formatEUR(item.absTva) + ')</span>';
+          let tvaCellHtml = formatEUR(item.absTva);
+          if (!item.vatEnabled && item.rawAbsTva > 0) {
+            tvaCellHtml = '<span style="text-decoration:line-through; color:var(--text-muted); font-size:0.75rem; margin-right:6px;">' + formatEUR(item.rawAbsTva) + '</span>' + formatEUR(0);
+          }
+
+          let statusControlHtml = '';
+          if (item.rawAbsTva > 0) {
+            let vatLabel = '';
+            if (item.vatEnabled) {
+              const rate = item.absHt > 0 ? Math.round((item.absTva / item.absHt) * 1000) / 10 : 0;
+              vatLabel = 'TVA ' + (rate > 0 ? String(rate).replace('.', ',') + '%' : '') + ' (' + formatEUR(item.absTva) + ')';
+            } else {
+              vatLabel = (item.nonVatReason || 'Hors TVA') + ' (0 €)';
+            }
+            statusControlHtml = \`
+              <label class="vat-checkbox-btn \${item.vatEnabled ? 'checked' : ''}" title="Cliquer pour inclure ou exclure la TVA de cet encaissement">
+                <input type="checkbox" \${item.vatEnabled ? 'checked' : ''} onchange="toggleReceiptVat('\${item.id}', this.checked)">
+                <span>\${vatLabel}</span>
+              </label>
+            \`;
           } else {
-            statusBadge = '<span class="status-badge badge-amber">TVA 0 € (Qonto)</span>';
+            statusControlHtml = '<span class="status-badge badge-amber">TVA 0 € (Qonto)</span>';
           }
 
           tr.innerHTML = \`
@@ -1565,8 +1647,8 @@ const htmlContent = `<!DOCTYPE html>
             <td><span style="color:var(--text-muted);">\${escapeHtml(item.cat || '-')}</span></td>
             <td class="text-right num" style="color:var(--success); font-weight:600;">+\${formatEUR(item.absTtc)}</td>
             <td class="text-right num">\${formatEUR(item.absHt)}</td>
-            <td class="text-right num" style="font-weight:600; color: \${item.hasTva ? '#0284c7' : 'var(--text-muted)'};">\${formatEUR(item.absTva)}</td>
-            <td class="text-center">\${statusBadge}</td>
+            <td class="text-right num" style="font-weight:600; color: \${item.hasTva ? '#0284c7' : 'var(--text-muted)'};">\${tvaCellHtml}</td>
+            <td class="text-center">\${statusControlHtml}</td>
           \`;
           rBody.appendChild(tr);
         });
@@ -1615,11 +1697,30 @@ const htmlContent = `<!DOCTYPE html>
       document.getElementById('allFooterCount').innerText = filteredAll.length + ' opération(s)';
     }
 
-    function toggleFuel(id) {
-      const currentVal = isFuelTransaction({ id }, id);
-      fuelManualOverrides.set(id, !currentVal);
+    function toggleFuel(id, forceValue) {
+      if (typeof forceValue === 'boolean') {
+        fuelManualOverrides.set(id, forceValue);
+      } else {
+        const item = currentFiltered.expenses.find(e => e.id === id);
+        const currentVal = item ? item.isFuel : false;
+        fuelManualOverrides.set(id, !currentVal);
+      }
       calculateAndRender();
-      showToast('Règle carburant mise à jour');
+      const isNow = fuelManualOverrides.get(id);
+      showToast(isNow ? '⛽ Ligne cochée en Carburant (TVA 80%)' : 'Ligne décochée (TVA standard 100%)');
+    }
+
+    function toggleReceiptVat(id, forceValue) {
+      if (typeof forceValue === 'boolean') {
+        receiptVatOverrides.set(id, forceValue);
+      } else {
+        const item = currentFiltered.receipts.find(r => r.id === id);
+        const currentVal = item ? item.vatEnabled : false;
+        receiptVatOverrides.set(id, !currentVal);
+      }
+      calculateAndRender();
+      const isNow = receiptVatOverrides.get(id);
+      showToast(isNow ? '✓ TVA incluse sur cet encaissement' : 'TVA exclue (0 €) sur cet encaissement');
     }
 
     function escapeHtml(str) {
@@ -1713,4 +1814,4 @@ const htmlContent = `<!DOCTYPE html>
 `;
 
 fs.writeFileSync(path.join(__dirname, 'index.html'), htmlContent, 'utf8');
-console.log('Successfully updated index.html with corrected KPI card values!');
+console.log('Successfully updated index.html with subcategory carburant checkbox button!');
